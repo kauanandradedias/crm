@@ -1,0 +1,28 @@
+# Lista de permissão: só o que está liberado abaixo vai para o GitHub.
+# Dados pessoais, análises de conversas, notas internas e segredos ficam de fora.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/docker-compose.yml
+!/.env.example
+!/crm/
+
+# Dentro de crm/
+/crm/dados/
+/crm/.local.env
+/crm/cloudflare-worker/wrangler.toml
+/crm/cloudflare-worker/.wrangler/
+.impeccable/
+node_modules/
+
+# Segredos em qualquer lugar
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.dump
+*.gpg
+CLAUDE.md
+.claude/

@@ -1,0 +1,8 @@
+# Copie para wrangler.toml e troque seu-dominio.com pelo seu domínio (wrangler.toml fica fora do git).
+name = "crm-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "seu-dominio.com/crm*", zone_name = "seu-dominio.com" }]
+
+[vars]
+ORIGEM = "crm.seu-dominio.com"

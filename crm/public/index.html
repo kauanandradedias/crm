@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM · WhatsApp</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<aside class="trilho" aria-label="Menu">
+  <div class="marca" aria-hidden="true">K</div>
+  <nav class="menu">
+    <button class="aba ativa" data-aba="inicio" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
+    <button class="aba" data-aba="conversas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Conversas</span><b id="selo-menu" class="selo-menu" hidden></b></button>
+    <button class="aba" data-aba="funil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg><span>Funil</span></button>
+    <button class="aba" data-aba="relatorio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg><span>Análise</span></button>
+    <button class="aba" data-aba="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button>
+  </nav>
+  <span id="status" class="status" role="status" title="Conectando ao WhatsApp…"><i></i><span class="sr">Conectando ao WhatsApp…</span></span>
+</aside>
+
+<div class="area">
+  <header class="barra">
+    <div>
+      <h1 id="titulo">Início</h1>
+      <p id="hoje" class="hoje"></p>
+    </div>
+    <label class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="busca" type="search" placeholder="Buscar nome ou número" aria-label="Buscar conversa por nome ou número">
+      <kbd>/</kbd>
+    </label>
+    <button class="primario" data-acao="novo-lead">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar lead</button>
+  </header>
+
+  <main>
+    <!-- Início -->
+    <section id="inicio" class="painel inicio">
+      <div class="saudacao">
+        <h2 id="saudacao">Olá</h2>
+        <p id="resumo">Carregando o seu dia…</p>
+      </div>
+      <div class="grade">
+        <article id="fila" class="cartao fila"></article>
+        <article class="cartao kpi" id="kpi-retomar"></article>
+        <article class="cartao kpi" id="kpi-negociacao"></article>
+        <article class="cartao kpi" id="kpi-ritmo"></article>
+        <article class="cartao kpi" id="kpi-fechados"></article>
+        <article class="cartao grafico">
+          <header class="cartao-topo"><div><h3>Mensagens nos últimos 14 dias</h3><p id="grafico-total" class="dica mono"></p></div>
+            <p class="legenda"><i class="l-recebidas"></i>Recebidas <i class="l-enviadas"></i>Enviadas</p></header>
+          <div id="grafico" class="barras" role="img" aria-label="Gráfico de mensagens por dia"></div>
+        </article>
+        <article class="cartao etapas">
+          <header class="cartao-topo"><h3>Funil por etapa</h3><button class="link" data-ir="funil">Abrir funil</button></header>
+          <div id="etapas-resumo"></div>
+        </article>
+        <article class="cartao pendencias">
+          <header class="cartao-topo"><h3>Precisa de você</h3><p class="dica">Em ordem: respostas, retomadas, leads parados e primeiros contatos.</p></header>
+          <ul id="pendencias" class="pendencias-lista"></ul>
+          <p id="fora-funil" class="dica"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Conversas -->
+    <section id="conversas" class="painel conversas" hidden>
+      <aside class="lista">
+        <div id="filtros" class="filtros" role="group" aria-label="Filtrar conversas">
+          <button class="filtro ativo" data-filtro="todas" aria-pressed="true">Todas</button>
+          <button class="filtro" data-filtro="esperando" aria-pressed="false">Esperando você</button>
+          <button class="filtro" data-filtro="naolidas" aria-pressed="false">Não lidas</button>
+          <button class="filtro" data-filtro="funil" aria-pressed="false">No funil</button>
+          <button class="filtro" data-filtro="retomar" aria-pressed="false">Retomar</button>
+        </div>
+        <ul id="lista-conversas" aria-label="Conversas"></ul>
+      </aside>
+      <div class="chat" id="chat">
+        <div class="vazio"><b>Escolha uma conversa</b><span>Clique em um contato à esquerda para ler e responder. Use <kbd>/</kbd> para buscar.</span></div>
+      </div>
+      <aside class="ficha" id="ficha" aria-label="Ficha do lead" hidden></aside>
+    </section>
+
+    <!-- Funil -->
+    <section id="funil" class="painel funil" hidden>
+      <div class="funil-topo">
+        <div class="alternar" role="group" aria-label="Modo de exibição">
+          <button class="ativo" data-modo="quadro" aria-pressed="true">Quadro</button>
+          <button data-modo="lista" aria-pressed="false">Lista</button>
+        </div>
+        <select id="filtro-etiqueta" class="campo curto" aria-label="Filtrar por etiqueta" hidden></select>
+        <button class="secundario" data-acao="importar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>Importar planilha</button>
+      </div>
+      <div id="funil-vazio" class="funil-vazio" hidden>
+        <b>Seu funil está vazio</b>
+        <p class="dica">Importe a planilha da prospecção ou adicione um lead. Cada lead entra em Novo lead, pronto para o primeiro contato.</p>
+        <div class="acoes"><button class="primario" data-acao="importar">Importar planilha</button><button class="secundario" data-acao="novo-lead">Adicionar lead</button></div>
+      </div>
+      <div id="estagios" class="estagios"></div>
+      <div id="quadro" class="quadro"></div>
+      <div id="tabela" class="tabela-wrap" hidden></div>
+    </section>
+
+    <!-- Análise -->
+    <section id="relatorio" class="painel leitura" hidden>
+      <article id="metricas" class="cartao bloco metricas"></article>
+      <article id="relatorio-texto" class="cartao md"></article>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="ajustes" class="painel leitura" hidden>
+      <form id="form-ia" class="cartao bloco">
+        <h2>Assistente de respostas</h2>
+        <p class="dica">A IA lê as últimas 40 mensagens e a análise das suas conversas e escreve uma sugestão. Você revisa antes de enviar. Ela só funciona com leads do funil, para que conversas pessoais nunca saiam deste computador.</p>
+        <fieldset>
+          <legend>Qual IA usar</legend>
+          <label class="opcao"><input type="radio" name="provedor" value="claude-code">
+            <span><b>Claude Code, com a sua assinatura</b><small>Usa o <code>claude</code> deste computador. Sem custo extra. Roda sem ferramentas e sem conectores.</small></span></label>
+          <label class="opcao"><input type="radio" name="provedor" value="anthropic">
+            <span><b>API da Anthropic</b><small>Cobra por uso. Crie a chave em console.anthropic.com.</small></span></label>
+          <label class="opcao"><input type="radio" name="provedor" value="openai">
+            <span><b>Outra API compatível com OpenAI</b><small>OpenAI, OpenRouter, Groq e similares. Informe a URL base.</small></span></label>
+        </fieldset>
+        <label>Modelo <small>opcional; em branco usa o padrão</small><input name="modelo" placeholder="Ex.: claude-sonnet-5-5"></label>
+        <label class="so-api so-openai">URL base<input name="url" placeholder="https://api.openai.com/v1"></label>
+        <label class="so-api">Chave da API <small id="tem-chave"></small><input name="chave" type="password" autocomplete="off" placeholder="Cole a chave para salvar ou trocar"></label>
+        <div class="acoes"><button class="primario">Salvar configuração da IA</button>
+          <button type="button" id="apagar-chave" class="secundario so-api">Apagar chave</button></div>
+      </form>
+
+      <form id="form-respostas" class="cartao bloco">
+        <h2>Respostas rápidas</h2>
+        <p class="dica">Textos que você manda sempre, como preço, sinal e demonstração. Separe cada resposta com uma linha só com <code>---</code>. Na conversa, digite <code>/</code> para escolher uma. <code>{nome}</code> vira o nome do lead e <code>{link_demo}</code> vira o link da demonstração da ficha.</p>
+        <textarea id="respostas" rows="12" aria-label="Respostas rápidas" placeholder="Montei uma prévia do site da {nome}: {link_demo}&#10;---&#10;O site sai por R$ … Para começar, peço um sinal de 50%. O restante, na entrega."></textarea>
+        <div class="acoes"><button class="primario">Salvar respostas rápidas</button></div>
+      </form>
+      <form id="form-ritmo" class="cartao bloco">
+        <h2>Ritmo de prospecção</h2>
+        <p class="dica">Quantos primeiros contatos você faz por dia, no máximo. O Início avisa quando você chega ao limite. Mandar muitas mensagens para quem não responde aumenta o risco de banimento do seu número; comece com 20 e aumente aos poucos.</p>
+        <label>Primeiros contatos por dia<input name="teto" type="number" min="1" max="200" step="1" required class="curto"></label>
+        <div class="acoes"><button class="primario">Salvar limite</button></div>
+      </form>
+      <div id="sessao" class="cartao bloco" hidden>
+        <h2>Sessão</h2>
+        <p class="dica">Você fica conectado por 30 dias neste aparelho. Saia se ele não for seu.</p>
+        <div class="acoes"><button type="button" id="sair" class="secundario">Sair deste aparelho</button></div>
+      </div>
+      <p class="dica rodape-dica">Quer mudar o próprio CRM? Abra o Claude Code na pasta do projeto e peça. O código está em <code>crm/</code>.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogos -->
+<dialog id="dlg-novo" aria-labelledby="dlg-novo-titulo">
+  <form method="dialog" id="form-novo">
+    <h2 id="dlg-novo-titulo">Adicionar lead</h2>
+    <label>Nome do negócio<input name="nome" required maxlength="120" placeholder="Ex.: Studio Aurora"></label>
+    <label>Número do WhatsApp<input name="numero" required inputmode="tel" placeholder="DDD + número, como 11 91234-5678"></label>
+    <label>Origem<select name="origem"></select></label>
+    <div class="acoes"><button type="button" data-fechar class="secundario">Cancelar</button><button value="ok" class="primario">Adicionar lead</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-importar" aria-labelledby="dlg-importar-titulo">
+  <form method="dialog" id="form-importar">
+    <h2 id="dlg-importar-titulo">Importar planilha da prospecção</h2>
+    <p class="dica">Use o CSV gerado pela skill <code>lead-whatsapp-pitch</code>. Cada linha vira um lead em <b>Novo lead</b>, com a mensagem e a retomada prontas para revisar. Números que já estão no funil ficam de fora. Nada é enviado.</p>
+    <input type="file" name="arquivo" accept=".csv,text/csv" required aria-label="Arquivo CSV">
+    <p id="importar-previa" class="dica" aria-live="polite"></p>
+    <div class="acoes"><button type="button" data-fechar class="secundario">Cancelar</button><button value="ok" class="primario" id="importar-ok" disabled>Importar leads</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-perda" aria-labelledby="dlg-perda-titulo">
+  <form method="dialog" id="form-perda">
+    <h2 id="dlg-perda-titulo">Por que este lead foi perdido?</h2>
+    <p class="dica">O motivo aparece na Análise e mostra onde a prospecção trava.</p>
+    <div id="motivos" class="motivos"></div>
+    <div class="acoes"><button type="button" data-fechar class="secundario">Voltar</button><button value="ok" class="primario">Marcar como perdido</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-tirar" aria-labelledby="dlg-tirar-titulo">
+  <form method="dialog">
+    <h2 id="dlg-tirar-titulo">Tirar este lead do funil?</h2>
+    <p>A ficha será apagada: nome, valor, retomada, anotação e histórico. A conversa no WhatsApp continua igual.</p>
+    <div class="acoes"><button type="button" data-fechar class="secundario">Manter no funil</button><button value="ok" class="perigo">Tirar do funil</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-requisito" aria-labelledby="req-titulo">
+  <form method="dialog">
+    <h2 id="req-titulo"></h2>
+    <div id="req-corpo" class="req-corpo"></div>
+    <div class="acoes"><button type="button" data-fechar class="secundario">Voltar</button><button value="ok" class="primario" id="req-ok"></button></div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+</body>
+</html>

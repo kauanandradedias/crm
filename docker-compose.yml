@@ -1,0 +1,86 @@
+# Evolution API (WhatsApp) + CRM. Valores pessoais ficam no .env (veja .env.example).
+# Isolada: rede própria, banco próprio, porta só em 127.0.0.1, limites de RAM/CPU.
+name: evolution
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+# Endurecimento (revisão de segurança de 14/12/2026): sem escalar privilégio, sem capabilities extras, limite de processos.
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  pids_limit: 256
+
+services:
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.8@sha256:b2712c06caf333c7a7ade3bbbdd25f70c32abb74537ec75f786c24c99675deb3
+    <<: *hardening
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      evolution-db: { condition: service_healthy }
+    mem_limit: 768m
+    cpus: 1.0
+    logging: *logging
+
+  evolution-db:
+    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b  # 17.11
+    <<: *hardening
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]  # o entrypoint do Postgres troca de usuário e ajusta donos
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+    cpus: 0.5
+    logging: *logging
+
+  # CRM (crm/). Para publicar num subcaminho (ex.: seu-dominio.com/crm), veja o README.
+  crm:
+    image: node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498  # 22.24.0
+    <<: *hardening
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      EVOLUTION_URL: http://evolution-api:8080
+      EVOLUTION_API_KEY: ${AUTHENTICATION_API_KEY}
+      CRM_SENHA: ${CRM_SENHA}
+      EVOLUTION_INSTANCIA: ${EVOLUTION_INSTANCIA}
+      CRM_NOME: ${CRM_NOME:-}
+      CRM_NEGOCIO: ${CRM_NEGOCIO:-}
+      CRM_ESCUTA: 0.0.0.0
+      CRM_BASE: ${CRM_BASE:-/crm}
+      CRM_HOSTS: ${CRM_HOSTS}
+      CRM_ORIGENS: ${CRM_ORIGENS}
+      CRM_ANALISE: /analise
+      TZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:3737:3737"
+    volumes:
+      - ./crm:/app:ro
+      - ./crm-dados:/app/dados
+      - ./crm-analise:/analise:ro
+    depends_on: [evolution-api]
+    mem_limit: 128m
+    cpus: 0.5
+    logging: *logging
+
+volumes:
+  evolution_instances:
+  evolution_pgdata:
