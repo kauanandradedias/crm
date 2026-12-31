@@ -78,7 +78,7 @@ const MIME_EM_LINHA = /^(image\/(jpeg|png|webp|gif)|audio\/(ogg|mpeg|mp4|aac|web
 const IGNORAR = new Set(['protocolMessage', 'associatedChildMessage', 'placeholderMessage', 'reactionMessage',
   'senderKeyDistributionMessage', 'unknown']);
 
-// Mesma regra de scripts/exportar_conversas.py (texto()): texto legível ou null.
+// Texto legível da mensagem, ou null.
 function texto(tipo, msg) {
   if (IGNORAR.has(tipo) || !msg || typeof msg !== 'object') return null;
   if (tipo === 'conversation') return msg.conversation || '';
@@ -475,7 +475,7 @@ const ROTAS = {
   },
   'POST /api/ia/sugerir': async (c) => {
     const jid = exigirJid(c.jid);
-    // Só conversas de negócio vão para a IA (CLAUDE.md): o contato precisa estar no funil.
+    // Só conversas de negócio vão para a IA: o contato precisa estar no funil.
     const lead = ler('funil.json', {})[jid];
     if (!lead) throw erro(403, 'A IA só lê conversas de leads do funil. Adicione este contato ao funil para usar.');
     if (lead.motivoPerda === NAO_CONTATAR) throw erro(403, 'Este lead pediu para não ser contatado. A IA está bloqueada para ele.');

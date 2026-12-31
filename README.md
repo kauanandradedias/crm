@@ -1,31 +1,39 @@
 # CRM para WhatsApp
 
-Um CRM leve, em português, para quem vende pelo WhatsApp. Ele roda sobre a [Evolution API](https://github.com/EvolutionAPI/evolution-api) e junta num só lugar as conversas, o funil de vendas e as próximas ações, com uma IA que sugere respostas.
+CRM em português para quem vende pelo WhatsApp. Roda em cima da [Evolution API](https://github.com/EvolutionAPI/evolution-api) e mostra as conversas, o funil de vendas e as próximas ações na mesma tela. Se você quiser, uma IA sugere as respostas.
 
-Não tem dependências: é um único `server.js` em Node 22 e uma interface em HTML, CSS e JavaScript puros.
+São só um `server.js` em Node 22 e uma interface em HTML, CSS e JavaScript puros. Não precisa de `npm install`.
 
 ## O que ele faz
 
-- **Início:** mostra o que fazer agora. Aparecem a fila de quem espera sua resposta, as retomadas do dia, o valor em negociação, os fechados do mês, o volume de mensagens e os leads parados.
-- **Conversas:**
-  - Chat completo, com imagens, figurinhas, áudios e vídeos tocando na própria tela, e documentos para baixar.
-  - Busca, também por `#etiqueta`, e filtros (Esperando você, Não lidas, No funil, Retomar).
-  - Respostas rápidas com variáveis, atalhos de teclado (`J`/`K`, `/`, `Ctrl+Enter`) e envio pela Evolution.
-- **Ficha do lead,** ao lado do chat: etapa, próxima ação, etiquetas, valor, sinal, origem, anotações, histórico e resumo da conversa feito pela IA.
-- **Funil:** quadro com arrastar e soltar, visão em lista, filtro por etiqueta e importação de leads por planilha CSV.
-- **Regras que evitam esquecimento:**
-  - Toda etapa aberta ganha uma data de retomada.
-  - Fechar pede o sinal, e perder pede o motivo.
-  - Quem pediu para não ser contatado fica com envio e IA bloqueados no servidor.
-- **IA:** sugere a próxima mensagem no tom das anteriores e resume negociações. Funciona com a API da Anthropic, com qualquer API compatível com a da OpenAI ou, rodando no seu computador, com o Claude Code da sua assinatura.
-- **Análise:** taxas do funil (resposta, proposta, fechamento) e motivos de perda. Opcionalmente, também mostra um relatório em Markdown (`RELATORIO-*.md`) da pasta indicada em `CRM_ANALISE`.
+A tela de início mostra quem está esperando resposta, as retomadas do dia e os leads parados. Também traz o valor em negociação, os fechados do mês e o volume de mensagens.
+
+Nas conversas, você:
+
+- vê imagens e figurinhas, ouve áudios, assiste a vídeos e baixa documentos;
+- busca por nome, número ou `#etiqueta` e filtra por Esperando você, Não lidas, No funil ou Retomar;
+- responde pela própria tela, com respostas rápidas que aceitam variáveis e atalhos de teclado (`J`/`K`, `/`, `Ctrl+Enter`).
+
+Ao lado do chat fica a ficha do lead, com etapa, próxima ação, etiquetas, valor, sinal, origem, anotações e histórico. A IA também pode resumir a conversa ali.
+
+O funil é um quadro de arrastar e soltar, com opção de ver em lista e filtrar por etiqueta. Dá para importar leads de uma planilha CSV.
+
+Algumas regras existem para nenhum lead ser esquecido:
+
+- toda etapa aberta ganha uma data de retomada;
+- para fechar, é preciso informar o sinal; para marcar como perdido, o motivo;
+- se a pessoa pediu para não receber mais contato, o servidor bloqueia o envio e a IA para ela.
+
+A IA escreve a sugestão no tom das suas mensagens anteriores. Funciona com a API da Anthropic ou com qualquer API compatível com a da OpenAI. No seu computador, também dá para usar o Claude Code da sua assinatura.
+
+A aba Análise mostra as taxas de resposta, proposta e fechamento e os motivos de perda. Se você tiver um relatório em Markdown (`RELATORIO-*.md`) na pasta indicada em `CRM_ANALISE`, ele aparece ali também.
 
 ## Requisitos
 
 - Uma instância da Evolution API v2 conectada ao seu WhatsApp, com a chave da API.
 - Node.js 22 ou Docker.
 
-> A Evolution API usa o WhatsApp Web, que não é uma API oficial. Existe risco de bloqueio do número, principalmente com envios em massa. Use com moderação.
+> A Evolution API se conecta pelo WhatsApp Web, sem usar a API oficial. O WhatsApp pode bloquear seu número, principalmente se você fizer envios em massa.
 
 ## Rodar no seu computador
 
@@ -38,9 +46,9 @@ CRM_NOME=Ana \
 node server.js
 ```
 
-Abra http://127.0.0.1:3737. Localmente o CRM escuta só em `127.0.0.1` e não pede senha. O funil fica em `crm/dados/`, que não vai para o git.
+Abra http://127.0.0.1:3737. Rodando assim, o CRM só aceita acesso do próprio computador (`127.0.0.1`) e não pede senha. O funil fica em `crm/dados/`, que não vai para o git.
 
-Se a Evolution está num servidor, o `crm/iniciar.sh` abre um túnel SSH até ela e lê a chave do `.env` do servidor só para a memória do processo. Configure em `crm/.local.env`, que fica fora do git:
+Se a sua Evolution está num servidor, use o `crm/iniciar.sh`. Ele abre um túnel SSH e lê a chave no `.env` do servidor, sem gravar a chave no seu computador. Os dados de acesso ficam em `crm/.local.env`, fora do git:
 
 ```bash
 VPS=usuario@ip-do-servidor
@@ -51,22 +59,23 @@ CRM_NEGOCIO="vende sites para clínicas"
 
 ## Hospedar com Docker
 
-O `docker-compose.yml` sobe a Evolution API, o Postgres dela e o CRM, com rede própria, limites de memória e CPU, contêineres somente leitura e portas abertas só em `127.0.0.1`.
+O `docker-compose.yml` sobe a Evolution API, o Postgres dela e o CRM numa rede própria, com limite de memória e CPU. As portas abrem só em `127.0.0.1`, e o contêiner do CRM é somente leitura.
 
 1. Copie `.env.example` para `.env` e preencha os valores. Gere os segredos com `openssl rand -hex 32`.
 2. Rode `docker compose up -d`.
 3. Conecte o WhatsApp pelo painel da Evolution e crie a instância com o nome de `EVOLUTION_INSTANCIA`.
 4. Publique a porta `127.0.0.1:3737` com um proxy reverso ou um Cloudflare Tunnel.
 
-Hospedado, o CRM exige `CRM_SENHA`, com 12 caracteres ou mais, e não sobe sem ela. A proteção inclui:
+Hospedado, o CRM só sobe com uma `CRM_SENHA` de 12 caracteres ou mais. Além da senha, ele tem:
+
 - sessão de 30 dias em cookie `HttpOnly`, `Secure` e `SameSite=Strict`;
-- bloqueio por tentativas erradas;
+- bloqueio depois de várias senhas erradas;
 - checagem de `Host` e `Origin` em cada pedido;
 - CSP sem script inline.
 
 ### Num subcaminho (`seu-dominio.com/crm`)
 
-Se o domínio principal já serve outro site, use o Worker em `crm/cloudflare-worker/`. Ele encaminha `seu-dominio.com/crm*` para o hostname do tunnel:
+Se o seu domínio já tem outro site, use o Worker em `crm/cloudflare-worker/`. Ele encaminha `seu-dominio.com/crm*` para o endereço do túnel:
 
 ```bash
 cd crm/cloudflare-worker
@@ -88,11 +97,11 @@ npx wrangler deploy
 | `CRM_BASE` | Subcaminho, por exemplo `/crm` |
 | `CRM_ANALISE` | Pasta com relatórios `RELATORIO-*.md` para a aba Análise |
 
-A chave da IA é cadastrada na tela de Ajustes e fica em `crm/dados/ia.json`, que nunca vai para o git.
+Você cadastra a chave da IA na tela de Ajustes. Ela fica em `crm/dados/ia.json`, que não vai para o git.
 
 ## Privacidade
 
-O CRM não envia dados para terceiros por conta própria. A IA só recebe uma conversa quando você pede uma sugestão ou um resumo, e vai para o provedor que você escolheu. As conversas e o funil são dados pessoais dos seus contatos, então mantenha `crm/dados/` e o servidor protegidos.
+Uma conversa só vai para a IA quando você pede uma sugestão ou um resumo, e apenas para o provedor que você escolheu. Se houver um relatório em `CRM_ANALISE`, ele vai junto. Fora isso, o CRM não manda dados para terceiros. As conversas e o funil têm dados pessoais dos seus contatos, então cuide do acesso ao servidor e à pasta `crm/dados/`.
 
 ## Licença
 

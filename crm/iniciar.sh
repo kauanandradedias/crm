@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inicia o CRM local: abre o túnel até a Evolution (se o painel.sh ainda não abriu) e lê a API key
+# Inicia o CRM local: abre o túnel até a Evolution (se ainda não houver um aberto) e lê a API key
 # da VPS só para a memória do processo (nunca grava em arquivo). Ctrl+C fecha tudo.
 # Configuração em crm/.local.env (fora do git), por exemplo:
 #   VPS=usuario@1.2.3.4

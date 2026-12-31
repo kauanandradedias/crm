@@ -6,7 +6,7 @@ x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
-# Endurecimento (revisão de segurança de 14/12/2026): sem escalar privilégio, sem capabilities extras, limite de processos.
+# Endurecimento: sem escalar privilégio, sem capabilities extras, limite de processos.
 x-hardening: &hardening
   security_opt: ["no-new-privileges:true"]
   cap_drop: ["ALL"]

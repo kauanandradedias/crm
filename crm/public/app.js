@@ -546,7 +546,7 @@ async function salvarLead(campos, msg = 'Ficha salva.') {
   } catch (e) { avisar(e.message); }
 }
 
-// Muda a etapa com os requisitos de cada uma (lições da análise).
+// Muda a etapa com os requisitos de cada uma.
 async function moverEtapa(jid, etapa) {
   const f = lead(jid) || {};
   const extra = {};
